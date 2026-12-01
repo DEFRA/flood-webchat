@@ -119,6 +119,40 @@ describe('formatMessage', () => {
     expect(container.textContent).toBe(text)
   })
 
+  it('leaves invalid URLs as text and still links valid URLs after them', () => {
+    const text = 'Invalid https://[invalid then https://gov.uk'
+    const OriginalURL = global.URL
+    const urlSpy = jest.spyOn(global, 'URL')
+      .mockImplementation(href => new OriginalURL(href))
+      .mockImplementationOnce(() => {
+        throw new TypeError('Invalid URL')
+      })
+
+    try {
+      const { container } = render(<div>{formatMessage(text)}</div>)
+      const links = container.querySelectorAll('a')
+
+      expect(container.textContent).toBe('Invalid https://[invalid then gov.uk')
+      expect(links).toHaveLength(1)
+      expect(links[0].getAttribute('href')).toBe('https://gov.uk')
+    } finally {
+      urlSpy.mockRestore()
+    }
+  })
+
+  it('propagates unexpected URL parsing errors', () => {
+    const error = new Error('Unexpected URL parser failure')
+    const urlSpy = jest.spyOn(global, 'URL').mockImplementation(() => {
+      throw error
+    })
+
+    try {
+      expect(() => formatMessage('https://gov.uk')).toThrow(error)
+    } finally {
+      urlSpy.mockRestore()
+    }
+  })
+
   it('does not turn a URL containing markup into HTML attributes', () => {
     const text = 'https://example.com/" onmouseover="alert(1)'
     const { container } = render(<div>{formatMessage(text)}</div>)
