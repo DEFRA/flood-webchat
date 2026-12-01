@@ -1,6 +1,46 @@
 import { DateTime } from 'luxon'
 import React from 'react'
 
+const trimLinkPunctuation = link => {
+  const brackets = [['(', ')'], ['[', ']'], ['{', '}']]
+  const counts = brackets.map(([open, close]) => ({
+    close,
+    excess: link.split(close).length - link.split(open).length
+  }))
+
+  while (link) {
+    const last = link[link.length - 1]
+    const bracket = counts.find(({ close, excess }) => close === last && excess > 0)
+    if (!bracket && !/[.,!?;:]/.test(last)) {
+      break
+    }
+    if (bracket) {
+      bracket.excess--
+    }
+    link = link.slice(0, -1)
+  }
+
+  return link
+}
+
+const isValidLink = (href, isWww) => {
+  try {
+    const url = new URL(href)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return false
+    }
+    if (isWww && (!url.hostname.toLowerCase().startsWith('www.') || url.hostname.length <= 4)) {
+      return false
+    }
+    return true
+  } catch (error) {
+    if (!(error instanceof TypeError)) {
+      throw error
+    }
+    return false
+  }
+}
+
 export const formatMessage = message => {
   const websiteRegex = /(?:https?:\/\/|www\.)[^\s<>"']+/gi
   const parts = []
@@ -9,30 +49,14 @@ export const formatMessage = message => {
 
   while ((match = websiteRegex.exec(message)) !== null) {
     const start = match.index
-    if (start > 0 && /[\w@/:.-]/.test(message[start - 1])) continue
-
-    let link = match[0]
-    const brackets = [['(', ')'], ['[', ']'], ['{', '}']]
-    const counts = brackets.map(([open, close]) => ({
-      close,
-      excess: link.split(close).length - link.split(open).length
-    }))
-    while (link) {
-      const last = link[link.length - 1]
-      const bracket = counts.find(({ close, excess }) => close === last && excess > 0)
-      if (!bracket && !/[.,!?;:]/.test(last)) break
-      if (bracket) bracket.excess--
-      link = link.slice(0, -1)
+    if (start > 0 && /[\w@/:.-]/.test(message[start - 1])) {
+      continue
     }
 
+    const link = trimLinkPunctuation(match[0])
     const isWww = /^www\./i.test(link)
     const href = isWww ? `https://${link}` : link
-    try {
-      const url = new URL(href)
-      if (url.protocol !== 'http:' && url.protocol !== 'https:') continue
-      if (isWww && (!url.hostname.toLowerCase().startsWith('www.') || url.hostname.length <= 4)) continue
-    } catch (error) {
-      if (!(error instanceof TypeError)) throw error
+    if (!isValidLink(href, isWww)) {
       continue
     }
 
