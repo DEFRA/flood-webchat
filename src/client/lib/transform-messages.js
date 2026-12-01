@@ -56,19 +56,16 @@ export const formatMessage = message => {
     const link = trimLinkPunctuation(match[0])
     const isWww = /^www\./i.test(link)
     const href = isWww ? `https://${link}` : link
-    if (!isValidLink(href, isWww)) {
-      continue
+    if (isValidLink(href, isWww)) {
+      parts.push(message.slice(lastIndex, start), React.createElement('a', {
+        className: 'govuk-link',
+        href,
+        target: '_blank',
+        rel: 'noreferrer',
+        key: start
+      }, link.replace(/^https?:\/\//i, '')))
+      lastIndex = start + link.length
     }
-
-    parts.push(message.slice(lastIndex, start))
-    parts.push(React.createElement('a', {
-      className: 'govuk-link',
-      href,
-      target: '_blank',
-      rel: 'noreferrer',
-      key: start
-    }, link.replace(/^https?:\/\//i, '')))
-    lastIndex = start + link.length
   }
 
   parts.push(message.slice(lastIndex))
