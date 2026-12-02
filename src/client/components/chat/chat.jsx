@@ -10,11 +10,13 @@ import { useApp } from '../../store/useApp.js'
 import { useTextareaAutosize } from '../../hooks/useTextareaAutosize.js'
 import { formatTranscript } from '../../lib/transform-messages.js'
 import { agentStatusHeadline } from '../../lib/agent-status-headline.js'
+import { containsHtml } from '../../lib/contains-html.js'
 
 export function Chat ({ onEndChatScreen, onSettingsScreen }) {
   const { availability, thread, messages, agent, agentStatus, isAgentTyping, isChatOpen, settings, isKeyboard, setLiveRegionText } = useApp()
 
   const [userMessage, setUserMessage] = useState('')
+  const [messageError, setMessageError] = useState('')
   const [focusVisibleWithin, setFocusVisibleWithin] = useState(false)
 
   const messageRef = useRef()
@@ -40,6 +42,7 @@ export function Chat ({ onEndChatScreen, onSettingsScreen }) {
 
   const onChange = e => {
     setUserMessage(e.target?.value)
+    setMessageError('')
   }
 
   const latestOutboundMessage = [...messages].reverse().find(message => message.direction === 'outbound' && message.assignee)
@@ -81,6 +84,12 @@ export function Chat ({ onEndChatScreen, onSettingsScreen }) {
 
   const sendMessage = () => {
     if (messageRef.current.value.length === 0 || agentStatus === 'closed') {
+      return
+    }
+
+    if (containsHtml(messageRef.current.value)) {
+      setMessageError('Your message contains formatting we cannot accept. Remove the formatting and try again.')
+      messageRef.current.focus()
       return
     }
 
@@ -184,8 +193,13 @@ export function Chat ({ onEndChatScreen, onSettingsScreen }) {
       </div>
 
       <PanelFooter>
+        {messageError && (
+          <p id='wc-message-error' className='govuk-error-message govuk-!-margin-3' role='alert'>
+            <span className='govuk-visually-hidden'>Error:</span> {messageError}
+          </p>
+        )}
         <form className={`wc-form${focusVisibleWithin ? ' wc-focus-within' : ''}`} noValidate onSubmit={handleSubmit}>
-          <label className='govuk-label wc-form__label' htmlFor='wc-form-textarea'>
+          <label className='govuk-label wc-form__label' htmlFor='text-area'>
             Your message<span className='govuk-visually-hidden'> (enter key submits)</span>
           </label>
 
@@ -193,6 +207,8 @@ export function Chat ({ onEndChatScreen, onSettingsScreen }) {
             ref={messageRef}
             rows='1'
             aria-required='true'
+            aria-invalid={messageError ? true : undefined}
+            aria-describedby={messageError ? 'wc-message-error' : undefined}
             className='wc-form__textarea'
             id='text-area'
             name='message'

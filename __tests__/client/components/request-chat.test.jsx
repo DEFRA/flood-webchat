@@ -189,6 +189,58 @@ describe('<RequestChat />', () => {
     expect(mocks.useApp().setThread).toHaveBeenCalled()
   })
 
+  it.each([
+    ['name', '<img src="invalid" onerror="alert(\'XSS-05\')">', 'O\'Brien'],
+    ['name', 'Name <', 'Anne-Marie'],
+    ['name', 'Name >', 'Jos\u00e9'],
+    ['name', '<Name', '\u674e'],
+    ['question', '<img src="invalid" onerror="alert(\'XSS-05\')">', 'O\'Brien'],
+    ['question', '<style>body { display: none; }</style>', 'O\'Brien'],
+    ['question', '<style>* { color: red !important; }</style>', 'O\'Brien'],
+    ['question', '<div style="position:fixed;inset:0;background:red;z-index:999999">TEST</div>', 'O\'Brien'],
+    ['question', '<link rel="stylesheet" href="/nonexistent-test.css">', 'O\'Brien']
+  ])('rejects invalid %s input %s before contacting CXone and preserves both inputs', async (field, text, correctedName) => {
+    const fetchCustomerId = jest.fn()
+    const startChat = jest.fn()
+    const setName = jest.fn()
+    mocks.useApp.mockReturnValue({
+      sdk: { getCustomer: () => ({ setName }) },
+      setCustomerId: jest.fn(),
+      setThreadId: jest.fn(),
+      setThread: jest.fn(),
+      setLiveRegionText: jest.fn()
+    })
+    mocks.useChatSdk.mockReturnValue({
+      fetchCustomerId,
+      fetchThread: () => ({ startChat, setCustomField: jest.fn() })
+    })
+    render(<RequestChat />)
+    const name = screen.getByTestId('request-chat-user-name')
+    const question = screen.getByTestId('request-chat-user-question')
+    const input = field === 'name' ? name : question
+    const correctedQuestion = 'Water is < 5 metres & rising. Contact <person@example.com>.'
+    fireEvent.change(name, { target: { value: 'O\'Brien' } })
+    fireEvent.change(question, { target: { value: correctedQuestion } })
+    fireEvent.change(input, { target: { value: text } })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Request chat' }))
+
+    expect(fetchCustomerId).not.toHaveBeenCalled()
+    expect(startChat).not.toHaveBeenCalled()
+    expect(setName).not.toHaveBeenCalled()
+    expect(input).toHaveValue(text)
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('alert')).toHaveTextContent(field === 'name'
+      ? 'Enter your name without the characters < and >'
+      : 'Your question contains formatting we cannot accept. Remove the formatting and try again.')
+
+    fireEvent.change(input, { target: { value: field === 'name' ? correctedName : correctedQuestion } })
+    await userEvent.click(screen.getByRole('button', { name: 'Request chat' }))
+
+    expect(setName).toHaveBeenCalledWith(correctedName)
+    expect(startChat).toHaveBeenCalledWith(correctedQuestion)
+  })
+
   it('should make button unclickable after single click and show requesting on click', async () => {
     mocks.useApp.mockReturnValue({
       sdk: ({

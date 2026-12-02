@@ -2,12 +2,41 @@ import React, { useRef, useState, useEffect } from 'react'
 import * as uuid from 'uuid'
 
 import { classnames } from '../../lib/classnames.js'
+import { containsHtml } from '../../lib/contains-html.js'
 import { PanelHeader } from '../panel/panel-header.jsx'
 import { useApp } from '../../store/useApp.js'
 import { useChatSdk } from '../../store/useChatSdk.js'
 import { ErrorSummary } from '../errorSummary/error-summary.jsx'
 
 const QUESTION_MAX_LENGTH = 500
+
+const validateName = name => {
+  if (name.length === 0) {
+    return 'Enter your name'
+  }
+
+  if (/[<>]/.test(name)) {
+    return 'Enter your name without the characters < and >'
+  }
+
+  return null
+}
+
+const validateQuestion = question => {
+  if (question.length === 0) {
+    return 'Enter your question'
+  }
+
+  if (question.length > QUESTION_MAX_LENGTH) {
+    return 'Your question must be 500 characters or less'
+  }
+
+  if (containsHtml(question)) {
+    return 'Your question contains formatting we cannot accept. Remove the formatting and try again.'
+  }
+
+  return null
+}
 
 export function RequestChat ({ onPreChatScreen }) {
   const { sdk, setCustomerId, setThreadId, setThread, setLiveRegionText } = useApp()
@@ -55,17 +84,15 @@ export function RequestChat ({ onPreChatScreen }) {
     }
 
     const errs = {}
+    const nameError = validateName(nameRef.current.value)
+    const questionError = validateQuestion(questionRef.current.value)
 
-    if (nameRef.current.value.length === 0) {
-      errs.name = 'Enter your name'
+    if (nameError) {
+      errs.name = nameError
     }
 
-    if (questionRef.current.value.length === 0) {
-      errs.question = 'Enter your question'
-    }
-
-    if (questionRef.current.value.length > QUESTION_MAX_LENGTH) {
-      errs.question = 'Your question must be 500 characters or less'
+    if (questionError) {
+      errs.question = questionError
     }
 
     if (Object.keys(errs).length === 0) {
@@ -113,7 +140,7 @@ export function RequestChat ({ onPreChatScreen }) {
                 Your name
               </label>
               {errors.name && (
-                <p className='govuk-error-message'>
+                <p id='wc-name-error' className='govuk-error-message'>
                   <span className='govuk-visually-hidden'>Error:</span> {errors.name}
                 </p>
               )}
@@ -123,6 +150,8 @@ export function RequestChat ({ onPreChatScreen }) {
                 id='wc-name'
                 name='name'
                 type='text'
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? 'wc-name-error' : undefined}
                 data-testid='request-chat-user-name'
               />
             </div>
@@ -133,7 +162,7 @@ export function RequestChat ({ onPreChatScreen }) {
                   Your question
                 </label>
                 {errors.question && (
-                  <p className='govuk-error-message'>
+                  <p id='wc-question-error' className='govuk-error-message'>
                     <span className='govuk-visually-hidden'>Error:</span>
                     {errors.question}
                   </p>
@@ -143,7 +172,8 @@ export function RequestChat ({ onPreChatScreen }) {
                   id='wc-question'
                   name='question'
                   rows='5'
-                  aria-describedby='wc-question-info'
+                  aria-invalid={errors.question ? true : undefined}
+                  aria-describedby={errors.question ? 'wc-question-info wc-question-error' : 'wc-question-info'}
                   onChange={onQuestionChange}
                   className={classnames('wc-textarea', 'govuk-textarea', 'govuk-js-character-count', !isQuestionLengthValid || errors.question ? 'govuk-textarea--error' : '')}
                   data-testid='request-chat-user-question'
@@ -163,11 +193,12 @@ export function RequestChat ({ onPreChatScreen }) {
             </div>
 
             <div className='wc-inset-text govuk-inset-text'>
-              By selecting 'Request chat' you agree to the terms of our&nbsp;
+              By selecting 'Request chat' you agree to the terms of our{' '}
               <a href='https://check-for-flooding.service.gov.uk/privacy-notice' target='_blank' rel='noreferrer' className='govuk-link'>privacy notice</a>.
             </div>
 
             <button
+              type='submit'
               className='wc-button govuk-button govuk-!-margin-top-1'
               data-module='govuk-button'
               onClick={onRequestChat}
