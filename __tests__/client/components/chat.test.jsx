@@ -220,7 +220,12 @@ describe('<Chat />', () => {
       expect(mocks.useApp().thread.sendTextMessage).toHaveBeenCalled()
     })
 
-    it.each(['click', 'Enter'])('keeps HTML input and shows an accessible error on %s, then allows a corrected message', submission => {
+    it.each([
+      ['click', '<img src="invalid" onerror="alert(\'XSS-05\')">'],
+      ['Enter', '<img src="invalid" onerror="alert(\'XSS-05\')">'],
+      ['click', 'Contact <person@example.com>'],
+      ['Enter', 'Contact <person@example.com>']
+    ])('keeps invalid input on %s and allows a corrected message: %s', (submission, text) => {
       const sendTextMessage = jest.fn()
       mocks.useApp.mockReturnValue({
         setLiveRegionText: jest.fn(),
@@ -230,7 +235,6 @@ describe('<Chat />', () => {
       })
       const { container } = render(<Chat />)
       const textarea = container.querySelector('textarea')
-      const text = '<img src="invalid" onerror="alert(\'XSS-05\')">'
       const submit = () => submission === 'Enter'
         ? fireEvent.keyDown(textarea, { key: 'Enter' })
         : fireEvent.click(container.querySelector('input'))
@@ -242,9 +246,9 @@ describe('<Chat />', () => {
       expect(textarea).toHaveValue(text)
       expect(textarea).toHaveFocus()
       expect(textarea).toHaveAttribute('aria-invalid', 'true')
-      expect(screen.getByRole('alert')).toHaveTextContent('Your message contains formatting we cannot accept. Remove the formatting and try again.')
+      expect(screen.getByRole('alert')).toHaveTextContent('Remove < and > from your message')
 
-      const corrected = 'Water is < 5 metres & rising. Contact <person@example.com>. https://example.com/?a=1&b=2'
+      const corrected = 'Water is < 5 metres & rising. Contact person@example.com. https://example.com/?a=1&b=2'
       fireEvent.change(textarea, { target: { value: corrected } })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       submit()

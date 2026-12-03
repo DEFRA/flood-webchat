@@ -195,6 +195,7 @@ describe('<RequestChat />', () => {
     ['name', 'Name >', 'Jos\u00e9'],
     ['name', '<Name', '\u674e'],
     ['question', '<img src="invalid" onerror="alert(\'XSS-05\')">', 'O\'Brien'],
+    ['question', 'Contact <person@example.com>', 'O\'Brien'],
     ['question', '<style>body { display: none; }</style>', 'O\'Brien'],
     ['question', '<style>* { color: red !important; }</style>', 'O\'Brien'],
     ['question', '<div style="position:fixed;inset:0;background:red;z-index:999999">TEST</div>', 'O\'Brien'],
@@ -218,7 +219,7 @@ describe('<RequestChat />', () => {
     const name = screen.getByTestId('request-chat-user-name')
     const question = screen.getByTestId('request-chat-user-question')
     const input = field === 'name' ? name : question
-    const correctedQuestion = 'Water is < 5 metres & rising. Contact <person@example.com>.'
+    const correctedQuestion = 'Water is < 5 metres & rising. Contact person@example.com.'
     fireEvent.change(name, { target: { value: 'O\'Brien' } })
     fireEvent.change(question, { target: { value: correctedQuestion } })
     fireEvent.change(input, { target: { value: text } })
@@ -231,8 +232,8 @@ describe('<RequestChat />', () => {
     expect(input).toHaveValue(text)
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent(field === 'name'
-      ? 'Enter your name without the characters < and >'
-      : 'Your question contains formatting we cannot accept. Remove the formatting and try again.')
+      ? 'Remove < and > from your name'
+      : 'Remove < and > from your question')
 
     fireEvent.change(input, { target: { value: field === 'name' ? correctedName : correctedQuestion } })
     await userEvent.click(screen.getByRole('button', { name: 'Request chat' }))

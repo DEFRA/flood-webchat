@@ -16,7 +16,7 @@ const validateName = name => {
   }
 
   if (/[<>]/.test(name)) {
-    return 'Enter your name without the characters < and >'
+    return 'Remove < and > from your name'
   }
 
   return null
@@ -32,7 +32,7 @@ const validateQuestion = question => {
   }
 
   if (containsHtml(question)) {
-    return 'Your question contains formatting we cannot accept. Remove the formatting and try again.'
+    return 'Remove < and > from your question'
   }
 
   return null

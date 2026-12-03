@@ -8,6 +8,8 @@ describe('containsHtml', () => {
     '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
     '<a href="https://example.com">link</a>',
     '<custom-element>text</custom-element>',
+    '<person@example.com>',
+    'Contact <first.last+alerts@example.co.uk> or <OTHER@EXAMPLE.COM>.',
     '<person@example.com><img src="invalid" onerror="alert(1)">',
     '<person@example.com onmouseover="alert(1)">',
     '<img/src=person@example.com>',
@@ -20,8 +22,7 @@ describe('containsHtml', () => {
     'Water is 2 < 5 metres & rising > 1 metre',
     'Contact O\'Brien at https://example.com/?a=1&b=2',
     'Use < and > for comparisons',
-    '<person@example.com>',
-    'Contact <first.last+alerts@example.co.uk> or <OTHER@EXAMPLE.COM>.',
+    'Contact person@example.com.',
     '&lt;script&gt;literal text&lt;/script&gt;',
     ''
   ])('returns false when text is ordinary text: %s', text => {

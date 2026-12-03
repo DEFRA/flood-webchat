@@ -88,7 +88,7 @@ export function Chat ({ onEndChatScreen, onSettingsScreen }) {
     }
 
     if (containsHtml(messageRef.current.value)) {
-      setMessageError('Your message contains formatting we cannot accept. Remove the formatting and try again.')
+      setMessageError('Remove < and > from your message')
       messageRef.current.focus()
       return
     }
