@@ -12,7 +12,7 @@ describe('containsHtml', () => {
     '<person@example.com onmouseover="alert(1)">',
     '<img/src=person@example.com>',
     '<person@example.com><style>body { display: none; }</style>'
-  ])('rejects HTML elements: %s', text => {
+  ])('returns true when text contains HTML content: %s', text => {
     expect(containsHtml(text)).toBe(true)
   })
 
@@ -24,7 +24,7 @@ describe('containsHtml', () => {
     'Contact <first.last+alerts@example.co.uk> or <OTHER@EXAMPLE.COM>.',
     '&lt;script&gt;literal text&lt;/script&gt;',
     ''
-  ])('accepts ordinary text without rewriting it: %s', text => {
+  ])('returns false when text is ordinary text: %s', text => {
     expect(containsHtml(text)).toBe(false)
   })
 })
