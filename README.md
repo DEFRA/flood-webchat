@@ -70,9 +70,10 @@ Chat messages are displayed as text, not HTML. HTTP and HTTPS URLs are clickable
 `www.`, which open using HTTPS.
 
 The client rejects names containing either `<` or `>`, and initial questions and chat messages containing HTML
-elements, showing a validation error without rewriting or clearing the input. Name punctuation and international
-characters remain allowed. In questions and messages, ordinary text, URLs and comparisons such as `2 < 5` are accepted;
-angle-bracketed email addresses such as `<person@example.com>` are rejected because they parse as elements.
+elements. Validation messages ask users to remove either `<` or `>` from the relevant field without rewriting or
+clearing the input. Name punctuation and international characters remain allowed. In questions and messages,
+ordinary text, URLs and comparisons such as `2 < 5` are accepted; angle-bracketed email addresses such as
+`<person@example.com>` are rejected because they parse as elements.
 This is an interim client-side mitigation for UAT, not a complete XSS defence: direct SDK requests can bypass it,
 and CXone must safely handle untrusted content on the agent side. Previously stored messages are not changed.
 
