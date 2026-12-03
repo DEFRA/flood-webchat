@@ -232,8 +232,8 @@ describe('<RequestChat />', () => {
     expect(input).toHaveValue(text)
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent(field === 'name'
-      ? 'Remove < and > from your name'
-      : 'Remove < and > from your question')
+      ? 'Remove ‘<’ and ‘>’ from your name'
+      : 'Remove ‘<’ and ‘>’ from your question')
 
     fireEvent.change(input, { target: { value: field === 'name' ? correctedName : correctedQuestion } })
     await userEvent.click(screen.getByRole('button', { name: 'Request chat' }))
