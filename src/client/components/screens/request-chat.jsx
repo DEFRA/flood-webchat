@@ -16,7 +16,7 @@ const validateName = name => {
   }
 
   if (/[<>]/.test(name)) {
-    return 'Remove ‘<’ and ‘>’ from your name'
+    return 'Remove either ‘<’ or ‘>’ from your name'
   }
 
   return null
@@ -32,7 +32,7 @@ const validateQuestion = question => {
   }
 
   if (containsHtml(question)) {
-    return 'Remove ‘<’ and ‘>’ from your question'
+    return 'Remove either ‘<’ or ‘>’ from your question'
   }
 
   return null

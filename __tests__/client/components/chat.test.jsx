@@ -246,7 +246,7 @@ describe('<Chat />', () => {
       expect(textarea).toHaveValue(text)
       expect(textarea).toHaveFocus()
       expect(textarea).toHaveAttribute('aria-invalid', 'true')
-      expect(screen.getByRole('alert')).toHaveTextContent('Remove ‘<’ and ‘>’ from your message')
+      expect(screen.getByRole('alert')).toHaveTextContent('Remove either ‘<’ or ‘>’ from your message')
 
       const corrected = 'Water is < 5 metres & rising. Contact person@example.com. https://example.com/?a=1&b=2'
       fireEvent.change(textarea, { target: { value: corrected } })
