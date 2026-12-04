@@ -88,7 +88,7 @@ export function Chat ({ onEndChatScreen, onSettingsScreen }) {
     }
 
     if (containsHtml(messageRef.current.value)) {
-      setMessageError('Remove either ‘<’ or ‘>’ from your message')
+      setMessageError('Remove ‘<’ and ‘>’ from your message')
       messageRef.current.focus()
       return
     }

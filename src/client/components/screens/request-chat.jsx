@@ -16,7 +16,7 @@ const validateName = name => {
   }
 
   if (/[<>]/.test(name)) {
-    return 'Remove either ‘<’ or ‘>’ from your name'
+    return 'Remove ‘<’ and ‘>’ from your name'
   }
 
   return null
@@ -32,7 +32,7 @@ const validateQuestion = question => {
   }
 
   if (containsHtml(question)) {
-    return 'Remove either ‘<’ or ‘>’ from your question'
+    return 'Remove ‘<’ and ‘>’ from your question'
   }
 
   return null
@@ -150,6 +150,7 @@ export function RequestChat ({ onPreChatScreen }) {
                 id='wc-name'
                 name='name'
                 type='text'
+                autoComplete='name'
                 aria-invalid={errors.name ? true : undefined}
                 aria-describedby={errors.name ? 'wc-name-error' : undefined}
                 data-testid='request-chat-user-name'
