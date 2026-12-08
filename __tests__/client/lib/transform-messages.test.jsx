@@ -164,9 +164,11 @@ describe('formatMessage', () => {
   })
 
   it.each([
+    '<style>* { color: red !important; }</style>',
     '<iframe srcdoc="&lt;script&gt;parent.alert(1)&lt;/script&gt;"></iframe>',
     '<svg onload=alert(1)><script>alert(1)</script></svg>',
     '<img src=x onerror=alert(1)>',
+    '<div style="color: red !important;">text</div>',
     '<a href="javascript:alert(1)">click</a>',
     '<div title="broken><script>alert(1)</script>'
   ])('renders HTML payload as inert text: %s', text => {
