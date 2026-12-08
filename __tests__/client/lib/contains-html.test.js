@@ -4,8 +4,10 @@ describe('containsHtml', () => {
   it.each([
     '<img src="invalid" onerror="alert(\'XSS-05\')">',
     '<ScRiPt>alert(1)</ScRiPt>',
+    '<style>* { color: red !important; }</style>',
     '<svg onload="alert(1)"></svg>',
     '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
+    '<div style="color: red !important;">text</div>',
     '<a href="https://example.com">link</a>',
     '<custom-element>text</custom-element>',
     '<person@example.com>',
