@@ -108,7 +108,10 @@
       background-color: govuk-colour('blue');
       border-radius: 10px 0 10px 10px;
 
-      .govuk-link:visited {
+      .govuk-link:link,
+      .govuk-link:visited,
+      .govuk-link:hover,
+      .govuk-link:active {
         color: govuk-colour('white');
       }
 

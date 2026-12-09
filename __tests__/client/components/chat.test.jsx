@@ -220,6 +220,43 @@ describe('<Chat />', () => {
       expect(mocks.useApp().thread.sendTextMessage).toHaveBeenCalled()
     })
 
+    it.each([
+      ['click', '<img src="invalid" onerror="alert(\'XSS-05\')">'],
+      ['Enter', '<img src="invalid" onerror="alert(\'XSS-05\')">'],
+      ['click', 'Contact <person@example.com>'],
+      ['Enter', 'Contact <person@example.com>']
+    ])('keeps invalid input on %s and allows a corrected message: %s', (submission, text) => {
+      const sendTextMessage = jest.fn()
+      mocks.useApp.mockReturnValue({
+        setLiveRegionText: jest.fn(),
+        settings: { audio: true, scroll: true },
+        messages: [],
+        thread: { sendTextMessage }
+      })
+      const { container } = render(<Chat />)
+      const textarea = container.querySelector('textarea')
+      const submit = () => submission === 'Enter'
+        ? fireEvent.keyDown(textarea, { key: 'Enter' })
+        : fireEvent.click(container.querySelector('input'))
+
+      fireEvent.change(textarea, { target: { value: text } })
+      submit()
+
+      expect(sendTextMessage).not.toHaveBeenCalled()
+      expect(textarea).toHaveValue(text)
+      expect(textarea).toHaveFocus()
+      expect(textarea).toHaveAttribute('aria-invalid', 'true')
+      expect(screen.getByRole('alert')).toHaveTextContent('Remove ‘<’ and ‘>’ from your message')
+
+      const corrected = 'Water is < 5 metres & rising. Contact person@example.com. https://example.com/?a=1&b=2'
+      fireEvent.change(textarea, { target: { value: corrected } })
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      submit()
+
+      expect(sendTextMessage).toHaveBeenCalledWith(corrected)
+      expect(textarea).toHaveValue('')
+    })
+
     it('should not send a message if session has been ended by advisor', () => {
       mocks.useApp.mockReturnValue({
         setLiveRegionText: jest.fn(),
